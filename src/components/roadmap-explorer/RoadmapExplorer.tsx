@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useState } from "react";
 import type { Roadmap } from "@/src/types/roadmap-explorer";
 import {
   getRoadmapGroupIds,
@@ -17,6 +18,8 @@ export interface RoadmapExplorerProps {
 
 export function RoadmapExplorer({ roadmaps }: RoadmapExplorerProps) {
   const { state, actions, activeRoadmap } = useRoadmapExplorer(roadmaps);
+  const explorerRef = useRef<HTMLDivElement>(null);
+  const [panelPosition, setPanelPosition] = useState({ top: 0, height: 0 });
 
   if (!activeRoadmap) return null;
 
@@ -25,8 +28,31 @@ export function RoadmapExplorer({ roadmaps }: RoadmapExplorerProps) {
     groupIds.length > 0 &&
     groupIds.every((groupId) => state.expandedGroupIds.includes(groupId));
 
+  function rememberPanelPosition() {
+    const explorer = explorerRef.current;
+    if (!explorer) return;
+
+    setPanelPosition({
+      top: explorer.scrollTop,
+      height: explorer.clientHeight,
+    });
+  }
+
+  function selectGroup(groupId: string) {
+    rememberPanelPosition();
+    actions.selectGroup(groupId);
+  }
+
+  function selectTopic(groupId: string, topicId: string) {
+    rememberPanelPosition();
+    actions.selectTopic(groupId, topicId);
+  }
+
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div
+      ref={explorerRef}
+      className="relative h-full min-h-0 overflow-x-hidden overflow-y-auto"
+    >
       <ExplorerToolbar
         roadmaps={roadmaps}
         activeRoadmapId={state.activeRoadmapId}
@@ -40,24 +66,25 @@ export function RoadmapExplorer({ roadmaps }: RoadmapExplorerProps) {
         }
       />
 
-      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+      <div className="relative">
         <RoadmapCanvas
           roadmap={activeRoadmap}
           expandedGroupIds={state.expandedGroupIds}
           onToggleGroup={actions.toggleGroup}
-          onSelectGroup={actions.selectGroup}
-          onSelectTopic={actions.selectTopic}
+          onSelectGroup={selectGroup}
+          onSelectTopic={selectTopic}
         />
         <Connectors />
-        {state.selection && (
-          <DetailPanel
-            roadmap={activeRoadmap}
-            selection={state.selection}
-            onClose={actions.closePanel}
-            onSelectTopic={actions.selectTopic}
-          />
-        )}
       </div>
+      <DetailPanel
+        roadmap={activeRoadmap}
+        selection={state.selection}
+        open={state.selection !== null}
+        position={panelPosition}
+        portalContainer={explorerRef}
+        onClose={actions.closePanel}
+        onSelectTopic={selectTopic}
+      />
     </div>
   );
 }

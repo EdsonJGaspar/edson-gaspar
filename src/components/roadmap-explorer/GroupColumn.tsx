@@ -1,6 +1,7 @@
 "use client";
 
 import type { Group } from "@/src/types/roadmap-explorer";
+import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { GroupCard } from "./GroupCard";
 import { TopicChips } from "./TopicChips";
 
@@ -25,23 +26,27 @@ export function GroupColumn({
         const expanded = expandedGroupIds.includes(group.id);
 
         return (
-          <div key={group.id} className="flex flex-col gap-s-8">
+          <Collapsible
+            key={group.id}
+            open={expanded}
+            onOpenChange={(open) => {
+              if (open !== expanded) onToggleGroup(group.id);
+            }}
+            className="flex flex-col gap-s-8"
+          >
             <GroupCard
               group={group}
               expanded={expanded}
-              onSelect={() => {
-                onToggleGroup(group.id);
-                onSelectGroup(group.id);
-              }}
+              onSelectTitle={() => onSelectGroup(group.id)}
             />
-            {expanded && (
+            <CollapsibleContent className="px-s-8 pt-s-8">
               <TopicChips
                 groupId={group.id}
                 topics={group.topics}
                 onSelectTopic={onSelectTopic}
               />
-            )}
-          </div>
+            </CollapsibleContent>
+          </Collapsible>
         );
       })}
     </div>
