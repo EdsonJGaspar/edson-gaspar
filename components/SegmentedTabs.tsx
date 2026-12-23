@@ -1,7 +1,13 @@
 "use client";
 
-import { useId, useState } from "react";
-import { motion, useReducedMotion, type Transition } from "motion/react";
+import { useRef, useState } from "react";
+import {
+  motion,
+  useAnimationControls,
+  useIsomorphicLayoutEffect,
+  useReducedMotion,
+  type Transition,
+} from "motion/react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +28,13 @@ export interface SegmentedTabsProps {
   className?: string;
 }
 
+interface PillBounds {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
 /**
  * ζ ≈ 0,514 → ~15% de overshoot; pico ≈ 0,3 s; estabilização ≈ 0,6 s.
  */
@@ -32,9 +45,7 @@ const PILL_TRANSITION: Transition = {
   mass: 1,
 };
 
-const PILL_CLASS =
-  "pointer-events-none absolute inset-0 z-0 rounded-sm bg-primary";
-const PILL_LAYOUT_OPTIONS = { crossfade: false } as const;
+const PILL_CLASS = "pointer-events-none absolute z-0 rounded-sm bg-primary";
 
 export function SegmentedTabs({
   options,
@@ -44,9 +55,11 @@ export function SegmentedTabs({
   "aria-label": ariaLabel = "Opções",
   className,
 }: SegmentedTabsProps) {
-  const rawId = useId();
-  const pillLayoutId = `segmented-tabs-pill-${rawId}`;
   const prefersReducedMotion = useReducedMotion();
+  const tabsListRef = useRef<HTMLDivElement>(null);
+  const pillAnimation = useAnimationControls();
+  const previousActiveValue = useRef<string | undefined>(undefined);
+  const previousPillBounds = useRef<PillBounds | undefined>(undefined);
 
   const [internalValue, setInternalValue] = useState(
     value ?? defaultValue ?? options[0]?.value ?? "",
@@ -58,6 +71,43 @@ export function SegmentedTabs({
     onValueChange?.(nextValue);
   }
 
+  useIsomorphicLayoutEffect(() => {
+    const tabsList = tabsListRef.current;
+    const activeTrigger = tabsList
+      ? Array.from(
+          tabsList.querySelectorAll<HTMLElement>("[data-segmented-tab]"),
+        ).find((trigger) => trigger.dataset.segmentedTab === activeValue)
+      : undefined;
+
+    if (!activeTrigger) return;
+
+    const nextBounds = {
+      left: activeTrigger.offsetLeft,
+      top: activeTrigger.offsetTop,
+      width: activeTrigger.offsetWidth,
+      height: activeTrigger.offsetHeight,
+    };
+    const valueChanged = previousActiveValue.current !== activeValue;
+    const previousBounds = previousPillBounds.current;
+    const boundsChanged =
+      !previousBounds ||
+      nextBounds.left !== previousBounds.left ||
+      nextBounds.top !== previousBounds.top ||
+      nextBounds.width !== previousBounds.width ||
+      nextBounds.height !== previousBounds.height;
+
+    if (prefersReducedMotion || previousActiveValue.current === undefined) {
+      pillAnimation.set(nextBounds);
+    } else if (valueChanged) {
+      void pillAnimation.start(nextBounds, PILL_TRANSITION);
+    } else if (boundsChanged) {
+      pillAnimation.set(nextBounds);
+    }
+
+    previousActiveValue.current = activeValue;
+    previousPillBounds.current = nextBounds;
+  }, [activeValue, options, pillAnimation, prefersReducedMotion]);
+
   if (options.length === 0) return null;
 
   return (
@@ -67,9 +117,17 @@ export function SegmentedTabs({
       className={cn("w-fit items-start", className)}
     >
       <TabsList
+        ref={tabsListRef}
         aria-label={ariaLabel}
-        className="h-auto gap-s-4 rounded-sm border border-border bg-card p-s-4 group-data-horizontal/tabs:h-auto"
+        className="relative h-auto gap-s-4 overflow-visible rounded-sm border border-border bg-card p-s-4 group-data-horizontal/tabs:h-auto"
       >
+        <motion.span
+          aria-hidden="true"
+          initial={false}
+          animate={pillAnimation}
+          style={{ left: 0, top: 0, width: 0, height: 0 }}
+          className={PILL_CLASS}
+        />
         {options.map((option) => {
           const isActive = option.value === activeValue;
 
@@ -78,25 +136,13 @@ export function SegmentedTabs({
               key={option.value}
               value={option.value}
               aria-controls={option["aria-controls"]}
+              data-segmented-tab={option.value}
               className={cn(
-                "group/trigger relative h-s-32 flex-none rounded-sm border-0 px-s-16 py-0 font-mono text-small shadow-none after:hidden",
+                "group/trigger relative z-10 h-s-32 flex-none rounded-sm border-0 px-s-16 py-0 font-mono text-small shadow-none after:hidden",
                 "hover:text-foreground focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                 "data-active:bg-transparent dark:data-active:bg-transparent dark:hover:text-foreground",
               )}
             >
-              {isActive &&
-                (prefersReducedMotion ? (
-                  <span aria-hidden="true" className={PILL_CLASS} />
-                ) : (
-                  <motion.span
-                    aria-hidden="true"
-                    layoutId={pillLayoutId}
-                    {...PILL_LAYOUT_OPTIONS}
-                    transition={PILL_TRANSITION}
-                    className={PILL_CLASS}
-                  />
-                ))}
-
               <span
                 className={cn(
                   "relative z-10 font-medium transition-colors duration-(--duration-surface-enter) ease-state-change motion-reduce:transition-none",

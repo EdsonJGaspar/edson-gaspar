@@ -21,7 +21,7 @@ export function ExplorerToolbar({
   onCollapseAll,
 }: ExplorerToolbarProps) {
   return (
-    <div className="flex flex-col gap-s-12 border-b border-border bg-background px-s-16 py-s-12 sm:flex-row sm:items-center sm:justify-between sm:px-s-24">
+    <div className="flex flex-col gap-s-12 border-border bg-background px-s-16 py-s-12 sm:flex-row sm:items-center sm:justify-between sm:px-s-24">
       <SegmentedTabs
         options={roadmaps.map((roadmap) => ({
           value: roadmap.id,
