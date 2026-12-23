@@ -62,7 +62,9 @@ export function Hero({ onSubscribe = subscribeToNewsletter }: HeroProps) {
   const initialCount = Math.max(0, subscribers.count);
 
   const isDesktop = useMediaQuery("(min-width: 768px)");
-  const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const prefersReducedMotion = useMediaQuery(
+    "(prefers-reduced-motion: reduce)",
+  );
   const videoRef = useRef<HTMLVideoElement>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
 
@@ -122,10 +124,7 @@ export function Hero({ onSubscribe = subscribeToNewsletter }: HeroProps) {
     if (prefersReducedMotion || realCount < 2) return;
 
     clearRollAnimation();
-    const start = Math.max(
-      0,
-      realCount - (3 + Math.floor(Math.random() * 4)),
-    );
+    const start = Math.max(0, realCount - (3 + Math.floor(Math.random() * 4)));
     if (start >= realCount) return;
 
     for (let value = start; value <= realCount; value++) {
@@ -146,11 +145,14 @@ export function Hero({ onSubscribe = subscribeToNewsletter }: HeroProps) {
     let timeout: ReturnType<typeof setTimeout>;
 
     const schedule = () => {
-      timeout = setTimeout(() => {
-        if (cancelled) return;
-        playRollAnimation();
-        schedule();
-      }, 20_000 + Math.random() * 10_000);
+      timeout = setTimeout(
+        () => {
+          if (cancelled) return;
+          playRollAnimation();
+          schedule();
+        },
+        20_000 + Math.random() * 10_000,
+      );
     };
     schedule();
 
@@ -240,10 +242,13 @@ export function Hero({ onSubscribe = subscribeToNewsletter }: HeroProps) {
   return (
     <section
       aria-label={hero.sectionLabel}
-      className="relative isolate flex min-h-[calc(100svh-var(--header-height))] items-center overflow-hidden py-s-64 [@media(max-height:700px)]:!py-s-24 md:py-s-96"
+      className="relative isolate flex min-h-[calc(100svh-var(--header-height))] items-center overflow-hidden py-s-64 [@media(max-height:700px)]:py-s-24! md:py-s-96 border-b border-b/40"
     >
       {/* Fundo decorativo: imagem no mobile, vídeo apenas no desktop */}
-      <div aria-hidden="true" className="absolute inset-0 -z-20 overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-20 overflow-hidden"
+      >
         <Image
           src={assets.mobileBanner}
           alt=""
@@ -270,11 +275,11 @@ export function Hero({ onSubscribe = subscribeToNewsletter }: HeroProps) {
       {/* Legenda: vertical no mobile, horizontal no desktop */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/90 to-background/25 md:bg-gradient-to-r"
+        className="absolute inset-0 -z-10 bg-linear-to-t from-background via-background/90 to-background/25 md:bg-linear-to-r"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-s-16 sm:px-s-24">
-        <div className="flex max-w-[580px] flex-col items-start gap-s-32 text-left [@media(max-height:700px)]:!gap-s-16">
+      <div className="relative z-10 mx-auto w-full max-w-300 px-s-16 sm:px-s-24">
+        <div className="flex max-w-145 flex-col items-start gap-s-32 text-left [@media(max-height:700px)]:gap-s-16!">
           <h1 className="text-balance font-mono text-h1-mobile text-foreground md:text-h1">
             {hero.headline}
           </h1>
@@ -301,7 +306,7 @@ export function Hero({ onSubscribe = subscribeToNewsletter }: HeroProps) {
             </p>
           </div>
 
-          <div className="flex w-full flex-col gap-s-12 [@media(max-height:700px)]:!gap-s-8">
+          <div className="flex w-full flex-col gap-s-12 [@media(max-height:700px)]:gap-s-8!">
             <form
               onSubmit={handleSubmit}
               noValidate

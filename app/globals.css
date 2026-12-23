@@ -98,6 +98,8 @@
   /* Fontes: font-mono (títulos, labels, código) e font-sans (leitura) */
   --font-sans: "Inter", sans-serif;
   --font-mono: "JetBrains Mono", monospace;
+  --font-body: var(--font-sans);
+  --font-caption: var(--font-mono);
 
   /* Raios: 4px pequeno, 6px padrão, full para pontos de estado */
   --radius-sm: 4px;
