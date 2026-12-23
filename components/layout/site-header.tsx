@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NoticeBar } from "@/components/layout/notice-bar";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 const NAV_LINKS = [
   { href: "/roadmaps", label: "Roadmaps" },
@@ -119,8 +118,6 @@ export function SiteHeader() {
                 <Menu className="size-4" aria-hidden="true" />
               )}
             </button>
-
-            <ThemeToggle />
           </div>
         </div>
 

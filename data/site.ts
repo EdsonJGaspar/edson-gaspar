@@ -19,8 +19,8 @@ export interface NewsletterCopy {
 }
 
 export interface SubscribersCopy {
-  /** Número real de subscritores; null enquanto não existir um valor verificado. */
-  count: number | null;
+  /** Número real de subscritores, definido na camada de dados. */
+  count: number;
   standalone: string;
   singular: string;
   plural: string;
@@ -36,10 +36,6 @@ export interface HeroData {
   };
   newsletter: NewsletterCopy;
   subscribers: SubscribersCopy;
-  video: {
-    pauseLabel: string;
-    playLabel: string;
-  };
 }
 
 export interface SiteData {
@@ -79,25 +75,21 @@ export const site: SiteData = {
       },
     },
     subscribers: {
-      count: null,
+      count: 0,
       standalone: "Trilhe comigo",
       singular: "Trilhe comigo e mais {count} guerrilheiro",
       plural: "Trilhe comigo e mais {count} guerrilheiros",
     },
-    video: {
-      pauseLabel: "Pausar vídeo de fundo",
-      playLabel: "Reproduzir vídeo de fundo",
-    },
   },
 };
 
-/** Mostra o número apenas quando existe um valor real de subscritores. */
+/** Formata a mensagem de subscritores para o valor real fornecido. */
 export function getSubscriberLabel(
   subscribers: SubscribersCopy = site.hero.subscribers,
 ): string {
   const { count, standalone, singular, plural } = subscribers;
 
-  if (typeof count !== "number" || !Number.isFinite(count) || count < 1) {
+  if (!Number.isFinite(count) || count < 1) {
     return standalone;
   }
 

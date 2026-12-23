@@ -13,6 +13,9 @@
 .dark {
   color-scheme: dark;
 
+  /* Altura real do header fixo (faixa de aviso + barra de navegação) */
+  --header-height: 106px;
+
   /* Superfícies e texto */
   --background: #0f172a;
   --foreground: #e2e8f0;

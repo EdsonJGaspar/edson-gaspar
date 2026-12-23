@@ -1,11 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import Image from "next/image";
-import { Pause, Play, Send } from "lucide-react";
+import { toast } from "sonner";
+import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Toaster } from "@/components/ui/sonner";
 import { getSubscriberLabel, site } from "@/data/site";
 import { subscribeToNewsletter } from "@/lib/newsletter";
 import { cn } from "@/lib/utils";
@@ -20,6 +28,7 @@ const MESSAGE_KEY = {
 } as const;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ROLL_STEP_MS = 140;
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -49,17 +58,46 @@ export interface HeroProps {
 
 export function Hero({ onSubscribe = subscribeToNewsletter }: HeroProps) {
   const { hero, assets } = site;
-  const { newsletter, careerPath, subscribers, video } = hero;
+  const { newsletter, careerPath, subscribers } = hero;
+  const initialCount = Math.max(0, subscribers.count);
 
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
 
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<FormStatus>("idle");
+  const [realCount, setRealCount] = useState(initialCount);
+  const [displayCount, setDisplayCount] = useState(initialCount);
 
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const emailInputRef = useRef<HTMLInputElement>(null);
+  const submittedEmailsRef = useRef<Set<string>>(new Set());
+  const activeToastIdRef = useRef<string | number | null>(null);
+  const rollTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  // Mantém --header-height sincronizado com a altura real do header fixo.
+  useEffect(() => {
+    const header = document.querySelector("header");
+    if (!header) return;
+
+    const root = document.documentElement;
+    const sync = () => {
+      root.style.setProperty(
+        "--header-height",
+        `${header.getBoundingClientRect().height}px`,
+      );
+    };
+
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(header);
+    window.addEventListener("resize", sync);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
 
   useEffect(() => {
     const element = videoRef.current;
@@ -70,31 +108,82 @@ export function Hero({ onSubscribe = subscribeToNewsletter }: HeroProps) {
       return;
     }
 
-    let cancelled = false;
-    void element.play().then(
-      () => {
-        if (!cancelled) setIsVideoPlaying(true);
-      },
-      () => {
-        if (!cancelled) setIsVideoPlaying(false);
-      },
+    void element.play().catch(() => {});
+  }, [isDesktop, prefersReducedMotion]);
+
+  const clearRollAnimation = useCallback(() => {
+    for (const timer of rollTimersRef.current) clearTimeout(timer);
+    rollTimersRef.current = [];
+  }, []);
+
+  useEffect(() => clearRollAnimation, [clearRollAnimation]);
+
+  const playRollAnimation = useCallback(() => {
+    if (prefersReducedMotion || realCount < 2) return;
+
+    clearRollAnimation();
+    const start = Math.max(
+      0,
+      realCount - (3 + Math.floor(Math.random() * 4)),
     );
+    if (start >= realCount) return;
+
+    for (let value = start; value <= realCount; value++) {
+      rollTimersRef.current.push(
+        setTimeout(
+          () => setDisplayCount(Math.min(value, realCount)),
+          (value - start) * ROLL_STEP_MS,
+        ),
+      );
+    }
+  }, [clearRollAnimation, prefersReducedMotion, realCount]);
+
+  // Atualização periódica do número, sem depender de novo signup.
+  useEffect(() => {
+    if (prefersReducedMotion || realCount < 2) return;
+
+    let cancelled = false;
+    let timeout: ReturnType<typeof setTimeout>;
+
+    const schedule = () => {
+      timeout = setTimeout(() => {
+        if (cancelled) return;
+        playRollAnimation();
+        schedule();
+      }, 20_000 + Math.random() * 10_000);
+    };
+    schedule();
 
     return () => {
       cancelled = true;
+      clearTimeout(timeout);
     };
-  }, [isDesktop, prefersReducedMotion]);
+  }, [playRollAnimation, prefersReducedMotion, realCount]);
 
-  const toggleVideo = () => {
-    const element = videoRef.current;
-    if (!element) return;
+  const dismissActiveToast = useCallback(() => {
+    const activeId = activeToastIdRef.current;
+    activeToastIdRef.current = null;
+    if (activeId !== null) toast.dismiss(activeId);
+  }, []);
 
-    if (element.paused) {
-      void element.play().catch(() => setIsVideoPlaying(false));
-    } else {
-      element.pause();
-    }
-  };
+  const showFeedbackToast = useCallback(
+    (type: "success" | "error", message: string) => {
+      dismissActiveToast();
+
+      const handleClose = (item: { id: string | number }) => {
+        if (activeToastIdRef.current === item.id) {
+          activeToastIdRef.current = null;
+          setStatus("idle");
+        }
+      };
+
+      activeToastIdRef.current = toast[type](message, {
+        onDismiss: handleClose,
+        onAutoClose: handleClose,
+      });
+    },
+    [dismissActiveToast],
+  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -104,26 +193,54 @@ export function Hero({ onSubscribe = subscribeToNewsletter }: HeroProps) {
     if (!EMAIL_PATTERN.test(trimmedEmail)) {
       setStatus("invalid");
       emailInputRef.current?.focus();
+      showFeedbackToast("error", newsletter.messages.invalidEmail);
       return;
     }
 
+    dismissActiveToast();
     setStatus("loading");
     try {
       await onSubscribe(trimmedEmail);
+
+      const normalizedEmail = trimmedEmail.toLowerCase();
+      const isNewEmail = !submittedEmailsRef.current.has(normalizedEmail);
+      submittedEmailsRef.current.add(normalizedEmail);
+
+      if (isNewEmail) {
+        clearRollAnimation();
+        const nextCount = realCount + 1;
+        setRealCount(nextCount);
+        setDisplayCount(nextCount);
+      }
+
       setStatus("success");
       setEmail("");
+      showFeedbackToast("success", newsletter.messages.success);
     } catch {
       setStatus("error");
+      showFeedbackToast("error", newsletter.messages.error);
     }
   }
 
   const feedbackMessage =
     status === "idle" ? null : newsletter.messages[MESSAGE_KEY[status]];
+  const visibleCount = prefersReducedMotion
+    ? realCount
+    : Math.min(displayCount, realCount);
+  const visibleSubscriberLabel = getSubscriberLabel({
+    ...subscribers,
+    count: visibleCount,
+  });
+  // Leitores de ecrã recebem apenas o valor real, nunca os passos da animação.
+  const realSubscriberLabel = getSubscriberLabel({
+    ...subscribers,
+    count: realCount,
+  });
 
   return (
     <section
       aria-label={hero.sectionLabel}
-      className="relative isolate flex min-h-s-700 items-center overflow-hidden py-s-64 md:py-s-96"
+      className="relative isolate flex min-h-[calc(100svh-var(--header-height))] items-center overflow-hidden py-s-64 [@media(max-height:700px)]:!py-s-24 md:py-s-96"
     >
       {/* Fundo decorativo: imagem no mobile, vídeo apenas no desktop */}
       <div aria-hidden="true" className="absolute inset-0 -z-20 overflow-hidden">
@@ -146,8 +263,6 @@ export function Hero({ onSubscribe = subscribeToNewsletter }: HeroProps) {
           preload="metadata"
           tabIndex={-1}
           aria-hidden="true"
-          onPlay={() => setIsVideoPlaying(true)}
-          onPause={() => setIsVideoPlaying(false)}
           className="hidden h-full w-full object-cover md:block"
         />
       </div>
@@ -159,7 +274,7 @@ export function Hero({ onSubscribe = subscribeToNewsletter }: HeroProps) {
       />
 
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-s-16 sm:px-s-24">
-        <div className="flex max-w-[580px] flex-col items-start gap-s-32 text-left">
+        <div className="flex max-w-[580px] flex-col items-start gap-s-32 text-left [@media(max-height:700px)]:!gap-s-16">
           <h1 className="text-balance font-mono text-h1-mobile text-foreground md:text-h1">
             {hero.headline}
           </h1>
@@ -186,7 +301,7 @@ export function Hero({ onSubscribe = subscribeToNewsletter }: HeroProps) {
             </p>
           </div>
 
-          <div className="flex w-full flex-col gap-s-12">
+          <div className="flex w-full flex-col gap-s-12 [@media(max-height:700px)]:!gap-s-8">
             <form
               onSubmit={handleSubmit}
               noValidate
@@ -208,7 +323,10 @@ export function Hero({ onSubscribe = subscribeToNewsletter }: HeroProps) {
                   value={email}
                   onChange={(event) => {
                     setEmail(event.target.value);
-                    if (status !== "idle") setStatus("idle");
+                    if (status !== "idle" && status !== "loading") {
+                      dismissActiveToast();
+                      setStatus("idle");
+                    }
                   }}
                   placeholder={newsletter.emailPlaceholder}
                   disabled={status === "loading"}
@@ -226,7 +344,7 @@ export function Hero({ onSubscribe = subscribeToNewsletter }: HeroProps) {
                 type="submit"
                 disabled={status === "loading"}
                 className={cn(
-                  "h-s-48 w-full shrink-0 gap-s-8 rounded-md bg-primary px-s-24 font-mono text-small font-medium text-primary-foreground hover:bg-primary-hover sm:w-auto",
+                  "h-s-48 w-full shrink-0 cursor-pointer gap-s-8 rounded-md bg-primary px-s-24 font-mono text-small font-medium text-primary-foreground hover:bg-primary-hover disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-primary sm:w-auto",
                   focusRing,
                   transition,
                 )}
@@ -236,49 +354,43 @@ export function Hero({ onSubscribe = subscribeToNewsletter }: HeroProps) {
               </Button>
             </form>
 
-            <p
-              id="hero-newsletter-feedback"
-              role="status"
-              aria-live="polite"
-              aria-atomic="true"
+            <div
               className={cn(
-                "min-h-s-24 text-caption",
-                status === "invalid" || status === "error"
-                  ? "text-destructive"
-                  : status === "success"
-                    ? "text-success"
-                    : "text-muted-foreground",
+                "grid transition-[grid-template-rows,margin,opacity,transform] duration-300 ease-out motion-reduce:transition-none",
+                feedbackMessage
+                  ? "mt-0 translate-y-0 grid-rows-[1fr] opacity-100"
+                  : "-mt-s-12 -translate-y-1 grid-rows-[0fr] opacity-0",
               )}
             >
-              {feedbackMessage}
-            </p>
+              <div className="min-h-0 overflow-hidden">
+                <p
+                  id="hero-newsletter-feedback"
+                  role="status"
+                  aria-live="polite"
+                  aria-atomic="true"
+                  className={cn(
+                    "pb-s-8 text-caption",
+                    status === "invalid" || status === "error"
+                      ? "text-destructive"
+                      : status === "success"
+                        ? "text-success"
+                        : "text-muted-foreground",
+                  )}
+                >
+                  {feedbackMessage}
+                </p>
+              </div>
+            </div>
 
             <p className="font-mono text-caption text-muted-foreground">
-              {getSubscriberLabel(subscribers)}
+              <span aria-hidden="true">{visibleSubscriberLabel}</span>
+              <span className="sr-only">{realSubscriberLabel}</span>
             </p>
           </div>
         </div>
       </div>
 
-      {/* Controlo discreto do vídeo de fundo (desktop) */}
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        onClick={toggleVideo}
-        aria-label={isVideoPlaying ? video.pauseLabel : video.playLabel}
-        className={cn(
-          "absolute bottom-s-24 right-s-16 z-10 hidden h-s-44 w-s-44 items-center justify-center rounded-md border-border/70 bg-background/70 text-foreground/80 backdrop-blur-sm hover:border-primary hover:text-primary sm:right-s-24 md:inline-flex",
-          focusRing,
-          transition,
-        )}
-      >
-        {isVideoPlaying ? (
-          <Pause className="size-4" aria-hidden="true" />
-        ) : (
-          <Play className="size-4" aria-hidden="true" />
-        )}
-      </Button>
+      <Toaster theme="dark" closeButton />
     </section>
   );
 }
