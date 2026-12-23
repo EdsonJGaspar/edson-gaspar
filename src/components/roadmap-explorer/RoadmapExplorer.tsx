@@ -1,7 +1,10 @@
 "use client";
 
 import type { Roadmap } from "@/src/types/roadmap-explorer";
-import { useRoadmapExplorer } from "@/src/hooks/useRoadmapExplorer";
+import {
+  getRoadmapGroupIds,
+  useRoadmapExplorer,
+} from "@/src/hooks/useRoadmapExplorer";
 import { Connectors } from "./Connectors";
 import { DetailPanel } from "./DetailPanel";
 import { ExplorerToolbar } from "./ExplorerToolbar";
@@ -17,16 +20,25 @@ export function RoadmapExplorer({ roadmaps }: RoadmapExplorerProps) {
 
   if (!activeRoadmap) return null;
 
+  const groupIds = getRoadmapGroupIds(activeRoadmap);
+  const allGroupsExpanded =
+    groupIds.length > 0 &&
+    groupIds.every((groupId) => state.expandedGroupIds.includes(groupId));
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ExplorerToolbar
         roadmaps={roadmaps}
         activeRoadmapId={state.activeRoadmapId}
         onSelectRoadmap={actions.setRoadmap}
-        onExpandAll={actions.expandAll}
-        onCollapseAll={actions.collapseAll}
       />
-      <RoadmapHeader roadmap={activeRoadmap} />
+      <RoadmapHeader
+        roadmap={activeRoadmap}
+        allExpanded={allGroupsExpanded}
+        onToggleAll={() =>
+          allGroupsExpanded ? actions.collapseAll() : actions.expandAll()
+        }
+      />
 
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         <RoadmapCanvas
