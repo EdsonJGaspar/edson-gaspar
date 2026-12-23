@@ -153,9 +153,11 @@
   --spacing-s-16: 16px;
   --spacing-s-24: 24px;
   --spacing-s-32: 32px;
+  --spacing-s-44: 44px;
   --spacing-s-48: 48px;
   --spacing-s-64: 64px;
   --spacing-s-96: 96px;
+  --spacing-s-700: 700px;
 
   /* Profundidade plana: sem sombras, só o brilho ciano em hover/foco */
   --shadow-2xs: 0 0 #0000;
@@ -167,7 +169,9 @@
   --shadow-2xl: 0 0 #0000;
   --shadow-glow: 0 0 24px rgb(56 189 248 / 0.25);
 
-  /* Curvas de movimento */
+  /* Curvas e durações de movimento */
+  --duration-state-change: 150ms;
+  --duration-surface-enter: 250ms;
   --ease-state-change: ease-out;
   --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
 }
