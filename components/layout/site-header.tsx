@@ -47,7 +47,7 @@ export function SiteHeader() {
       <header className="fixed inset-x-0 top-0 z-50 w-full border-b border-border bg-background/90 backdrop-blur-md">
         <NoticeBar />
 
-        <div className="mx-auto flex h-s-64 w-full max-w-[1200px] items-center justify-between px-s-16 sm:px-s-24">
+        <div className="mx-auto flex h-s-64 w-full max-w-300 items-center justify-between px-s-16 sm:px-s-24">
           <Link
             href="/"
             aria-label="John Doe — página inicial"
@@ -128,7 +128,7 @@ export function SiteHeader() {
           >
             <nav
               aria-label="Navegação mobile"
-              className="mx-auto w-full max-w-[1200px] px-s-16 py-s-16"
+              className="mx-auto w-full max-w-300 px-s-16 py-s-16"
             >
               <ul className="flex flex-col gap-s-8">
                 {NAV_LINKS.map(({ href, label }) => {

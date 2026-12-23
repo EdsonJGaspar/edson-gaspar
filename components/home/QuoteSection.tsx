@@ -1,7 +1,7 @@
 export function QuoteSection() {
   return (
     <section aria-label="Citação">
-      <figure className="max-w-[760px] mx-auto px-s-32 py-s-48">
+      <figure className="max-w-190 mx-auto px-s-32 py-s-48">
         <blockquote className="border-l-2 border-primary/50 pl-s-24 font-body text-body text-muted-foreground italic text-pretty">
           «Você envergonha os anjos que o protegem e contraria o Todo-Poderoso,
           que criou você e apenas você com seus dons exclusivos, com o único
