@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   motion,
   useAnimationControls,
@@ -71,7 +71,7 @@ export function SegmentedTabs({
     onValueChange?.(nextValue);
   }
 
-  useIsomorphicLayoutEffect(() => {
+  const syncPill = useCallback(() => {
     const tabsList = tabsListRef.current;
     const activeTrigger = tabsList
       ? Array.from(
@@ -106,7 +106,20 @@ export function SegmentedTabs({
 
     previousActiveValue.current = activeValue;
     previousPillBounds.current = nextBounds;
-  }, [activeValue, options, pillAnimation, prefersReducedMotion]);
+  }, [activeValue, pillAnimation, prefersReducedMotion]);
+
+  useIsomorphicLayoutEffect(() => {
+    syncPill();
+  }, [syncPill]);
+
+  useEffect(() => {
+    const tabsList = tabsListRef.current;
+    if (!tabsList) return;
+
+    const observer = new ResizeObserver(syncPill);
+    observer.observe(tabsList);
+    return () => observer.disconnect();
+  }, [syncPill]);
 
   if (options.length === 0) return null;
 

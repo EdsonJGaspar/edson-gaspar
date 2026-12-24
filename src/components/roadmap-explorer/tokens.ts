@@ -19,3 +19,11 @@ export const STAGE_CARD_ACCENT_CLASSES: Record<StageAccent, string> = {
   success: "border-success/60 text-success",
   muted: "border-border text-muted-foreground",
 };
+
+/** Destaque de texto para o cabeçalho da fase na versão mobile. */
+export const STAGE_TEXT_ACCENT_CLASSES: Record<StageAccent, string> = {
+  primary: "text-primary",
+  warning: "text-warning",
+  success: "text-success",
+  muted: "text-muted-foreground",
+};

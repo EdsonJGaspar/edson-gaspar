@@ -39,7 +39,7 @@ export function RoadmapHeader({
       <button
         type="button"
         onClick={onToggleAll}
-        className="inline-flex min-h-s-40 cursor-pointer items-center justify-center gap-s-4 rounded-sm border-0 bg-transparent px-s-12 py-s-8 font-mono text-small font-semibold text-foreground shadow-none hover:bg-transparent hover:shadow-none active:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="inline-flex min-h-s-44 cursor-pointer items-center justify-center gap-s-4 rounded-sm border-0 bg-transparent px-s-12 py-s-8 font-mono text-small font-semibold text-foreground shadow-none hover:bg-transparent hover:shadow-none active:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-s-40"
       >
         <ToggleIcon className="size-4 text-foreground" aria-hidden="true" />
         <span>{allExpanded ? "Recolher tudo" : "Expandir tudo"}</span>
