@@ -114,7 +114,7 @@ export function SegmentedTabs({
     <Tabs
       value={activeValue}
       onValueChange={handleValueChange}
-      className={cn("w-fit items-start", className)}
+      className={cn("w-fit items-start cursor-pointer", className)}
     >
       <TabsList
         ref={tabsListRef}
@@ -140,7 +140,7 @@ export function SegmentedTabs({
               className={cn(
                 "group/trigger relative z-10 h-s-32 flex-none rounded-sm border-0 px-s-16 py-0 font-mono text-small shadow-none after:hidden",
                 "hover:text-foreground focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                "data-active:bg-transparent dark:data-active:bg-transparent dark:hover:text-foreground",
+                "data-active:bg-transparent dark:data-active:bg-transparent dark:hover:text-foreground cursor-pointer",
               )}
             >
               <span

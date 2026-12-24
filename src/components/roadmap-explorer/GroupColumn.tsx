@@ -45,27 +45,29 @@ export function GroupColumn({
             onOpenChange={(open) => {
               if (open !== expanded) onToggleGroup(group.id);
             }}
-            className="flex flex-col gap-s-8"
           >
             <div
-              data-topic-card
-              data-stage-id={stageId}
-              data-side={side}
-              className={cn("transition-transform motion-reduce:transition-none", stagger)}
+              className={cn(
+                "mx-auto w-[90%] transition-transform motion-reduce:transition-none",
+                stagger,
+              )}
             >
               <GroupCard
                 group={group}
                 expanded={expanded}
+                stageId={stageId}
+                side={side}
                 onSelectTitle={() => onSelectGroup(group.id)}
-              />
+              >
+                <CollapsibleContent className="px-s-8 pb-s-8">
+                  <TopicChips
+                    groupId={group.id}
+                    topics={group.topics}
+                    onSelectTopic={onSelectTopic}
+                  />
+                </CollapsibleContent>
+              </GroupCard>
             </div>
-            <CollapsibleContent className="px-s-8 pt-s-8">
-              <TopicChips
-                groupId={group.id}
-                topics={group.topics}
-                onSelectTopic={onSelectTopic}
-              />
-            </CollapsibleContent>
           </Collapsible>
         );
       })}

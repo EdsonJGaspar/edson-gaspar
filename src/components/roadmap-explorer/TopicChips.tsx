@@ -18,14 +18,14 @@ export function TopicChips({
   if (topics.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap gap-s-8 px-s-8">
+    <div className="flex min-w-0 flex-wrap gap-1.5">
       {topics.map((topic) => (
         <button
           key={topic.id}
           type="button"
           onClick={() => onSelectTopic(groupId, topic.id)}
           className={cn(
-            "rounded-sm border border-border bg-background px-s-8 py-s-4 font-mono text-caption text-muted-foreground",
+            "max-w-full min-w-0 break-words rounded-sm border border-border bg-background px-s-8 py-s-4 text-left font-mono text-caption text-muted-foreground",
             focusRing,
             subtleTransition,
             "hover:border-primary hover:text-primary",
