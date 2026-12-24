@@ -25,7 +25,7 @@ export function ExplorerToolbar({
         value={activeRoadmapId}
         onValueChange={onSelectRoadmap}
         aria-label="Roadmaps disponíveis"
-        className="[&_[data-segmented-tab]]:h-s-44 sm:[&_[data-segmented-tab]]:h-s-32"
+        className="**:data-segmented-tab:h-s-44 sm:**:data-segmented-tab:h-s-32"
       />
     </div>
   );

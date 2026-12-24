@@ -6,6 +6,7 @@ import {
   getRoadmapGroupIds,
   useRoadmapExplorer,
 } from "@/src/hooks/useRoadmapExplorer";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Connectors } from "./Connectors";
 import { DetailPanel } from "./DetailPanel";
 import { ExplorerToolbar } from "./ExplorerToolbar";
@@ -47,12 +48,12 @@ export function RoadmapExplorer({ roadmaps }: RoadmapExplorerProps) {
     groupIds.every((groupId) => state.expandedGroupIds.includes(groupId));
 
   function rememberPanelPosition() {
-    const explorer = explorerRef.current;
-    if (!explorer) return;
-
+    const viewport = explorerRef.current?.querySelector<HTMLElement>(
+      '[data-slot="scroll-area-viewport"]',
+    );
     setPanelPosition({
-      top: explorer.scrollTop,
-      height: explorer.clientHeight,
+      top: 0,
+      height: viewport?.clientHeight ?? 0,
     });
   }
 
@@ -74,11 +75,8 @@ export function RoadmapExplorer({ roadmaps }: RoadmapExplorerProps) {
     onSelectTopic: selectTopic,
   };
 
-  return (
-    <div
-      ref={explorerRef}
-      className="relative h-full min-h-0 sm:overflow-x-hidden sm:overflow-y-auto sm:[scrollbar-gutter:stable]"
-    >
+  const content = (
+    <>
       <ExplorerToolbar
         roadmaps={roadmaps}
         activeRoadmapId={state.activeRoadmapId}
@@ -106,6 +104,21 @@ export function RoadmapExplorer({ roadmaps }: RoadmapExplorerProps) {
         </div>
         <MobileRoadmapTree {...canvasProps} />
       </div>
+    </>
+  );
+
+  return (
+    <div
+      ref={explorerRef}
+      className="relative h-full min-h-0"
+    >
+      {isDesktop ? (
+        <ScrollArea className="size-full">
+          {content}
+        </ScrollArea>
+      ) : (
+        content
+      )}
 
       {isDesktop ? (
         <DetailPanel

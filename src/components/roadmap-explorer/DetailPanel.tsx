@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import type { RefObject } from "react";
 import type { Roadmap } from "@/src/types/roadmap-explorer";
 import type { ExplorerSelection } from "@/src/hooks/useRoadmapExplorer";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { GroupView } from "./GroupView";
 import { TopicView } from "./TopicView";
@@ -55,14 +56,16 @@ export function DetailPanel({
           </SheetClose>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-s-16 py-s-16">
-          {group &&
-            (topic ? (
-              <TopicView group={group} topic={topic} />
-            ) : (
-              <GroupView group={group} onSelectTopic={onSelectTopic} />
-            ))}
-        </div>
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="px-s-16 py-s-16">
+            {group &&
+              (topic ? (
+                <TopicView group={group} topic={topic} />
+              ) : (
+                <GroupView group={group} onSelectTopic={onSelectTopic} />
+              ))}
+          </div>
+        </ScrollArea>
       </SheetContent>
     </Sheet>
   );
