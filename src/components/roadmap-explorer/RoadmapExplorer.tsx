@@ -19,6 +19,7 @@ export interface RoadmapExplorerProps {
 export function RoadmapExplorer({ roadmaps }: RoadmapExplorerProps) {
   const { state, actions, activeRoadmap } = useRoadmapExplorer(roadmaps);
   const explorerRef = useRef<HTMLDivElement>(null);
+  const canvasWrapperRef = useRef<HTMLDivElement>(null);
   const [panelPosition, setPanelPosition] = useState({ top: 0, height: 0 });
 
   if (!activeRoadmap) return null;
@@ -51,7 +52,7 @@ export function RoadmapExplorer({ roadmaps }: RoadmapExplorerProps) {
   return (
     <div
       ref={explorerRef}
-      className="relative h-full min-h-0 overflow-x-hidden overflow-y-auto"
+      className="relative h-full min-h-0 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]"
     >
       <ExplorerToolbar
         roadmaps={roadmaps}
@@ -66,7 +67,7 @@ export function RoadmapExplorer({ roadmaps }: RoadmapExplorerProps) {
         }
       />
 
-      <div className="relative">
+      <div ref={canvasWrapperRef} className="relative bg-background">
         <RoadmapCanvas
           roadmap={activeRoadmap}
           expandedGroupIds={state.expandedGroupIds}
@@ -74,7 +75,7 @@ export function RoadmapExplorer({ roadmaps }: RoadmapExplorerProps) {
           onSelectGroup={selectGroup}
           onSelectTopic={selectTopic}
         />
-        <Connectors />
+        <Connectors containerRef={canvasWrapperRef} />
       </div>
       <DetailPanel
         roadmap={activeRoadmap}

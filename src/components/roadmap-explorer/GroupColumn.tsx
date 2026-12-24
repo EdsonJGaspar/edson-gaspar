@@ -1,11 +1,14 @@
 "use client";
 
 import type { Group } from "@/src/types/roadmap-explorer";
+import { cn } from "@/lib/utils";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { GroupCard } from "./GroupCard";
 import { TopicChips } from "./TopicChips";
 
 interface GroupColumnProps {
+  stageId: string;
+  side: "left" | "right";
   groups: Group[];
   expandedGroupIds: string[];
   onToggleGroup: (groupId: string) => void;
@@ -14,6 +17,8 @@ interface GroupColumnProps {
 }
 
 export function GroupColumn({
+  stageId,
+  side,
   groups,
   expandedGroupIds,
   onToggleGroup,
@@ -22,8 +27,16 @@ export function GroupColumn({
 }: GroupColumnProps) {
   return (
     <div className="flex flex-col gap-s-12">
-      {groups.map((group) => {
+      {groups.map((group, index) => {
         const expanded = expandedGroupIds.includes(group.id);
+        const stagger =
+          groups.length === 1
+            ? side === "left"
+              ? "-translate-y-s-32"
+              : "translate-y-s-32"
+            : index % 2 === 0
+              ? "-translate-y-s-24"
+              : "translate-y-s-24";
 
         return (
           <Collapsible
@@ -34,11 +47,18 @@ export function GroupColumn({
             }}
             className="flex flex-col gap-s-8"
           >
-            <GroupCard
-              group={group}
-              expanded={expanded}
-              onSelectTitle={() => onSelectGroup(group.id)}
-            />
+            <div
+              data-topic-card
+              data-stage-id={stageId}
+              data-side={side}
+              className={cn("transition-transform motion-reduce:transition-none", stagger)}
+            >
+              <GroupCard
+                group={group}
+                expanded={expanded}
+                onSelectTitle={() => onSelectGroup(group.id)}
+              />
+            </div>
             <CollapsibleContent className="px-s-8 pt-s-8">
               <TopicChips
                 groupId={group.id}

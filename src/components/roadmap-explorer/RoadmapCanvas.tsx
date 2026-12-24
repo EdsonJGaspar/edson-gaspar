@@ -24,7 +24,7 @@ export function RoadmapCanvas({
       role="tabpanel"
       aria-labelledby={`roadmap-tab-${roadmap.id}`}
       tabIndex={0}
-      className="bg-background px-s-16 py-s-24 sm:px-s-24"
+      className="relative z-10 px-s-16 py-s-48 sm:px-s-24"
     >
       <div className="flex flex-col gap-s-48">
         {roadmap.stages.map((stage) => (

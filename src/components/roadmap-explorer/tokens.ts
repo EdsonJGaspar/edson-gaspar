@@ -12,3 +12,10 @@ export const STAGE_ACCENT_CLASSES: Record<StageAccent, string> = {
   success: "border-success bg-success/10 text-success",
   muted: "border-border bg-muted text-muted-foreground",
 };
+
+export const STAGE_CARD_ACCENT_CLASSES: Record<StageAccent, string> = {
+  primary: "border-primary/60 text-primary",
+  warning: "border-warning/60 text-warning",
+  success: "border-success/60 text-success",
+  muted: "border-border text-muted-foreground",
+};
