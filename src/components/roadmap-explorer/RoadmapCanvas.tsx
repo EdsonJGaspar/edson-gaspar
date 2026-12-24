@@ -19,13 +19,7 @@ export function RoadmapCanvas({
   onSelectTopic,
 }: RoadmapCanvasProps) {
   return (
-    <div
-      id="roadmap-canvas"
-      role="tabpanel"
-      aria-labelledby={`roadmap-tab-${roadmap.id}`}
-      tabIndex={0}
-      className="min-h-0 flex-1 overflow-y-auto bg-background px-s-16 py-s-24 sm:px-s-24"
-    >
+    <div className="relative z-10 px-s-16 py-s-48 sm:px-s-24">
       <div className="flex flex-col gap-s-48">
         {roadmap.stages.map((stage) => (
           <StageRow

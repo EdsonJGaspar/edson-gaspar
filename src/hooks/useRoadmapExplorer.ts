@@ -34,7 +34,7 @@ export function createInitialState(roadmaps: Roadmap[]): RoadmapExplorerState {
   const first = roadmaps[0];
   return {
     activeRoadmapId: first?.id ?? "",
-    expandedGroupIds: getRoadmapGroupIds(first),
+    expandedGroupIds: [],
     selection: null,
     isFullscreen: false,
   };
@@ -49,7 +49,7 @@ export function roadmapExplorerReducer(
       return {
         ...state,
         activeRoadmapId: action.roadmapId,
-        expandedGroupIds: [...new Set(action.groupIds)],
+        expandedGroupIds: [],
         selection: null,
         isFullscreen: false,
       };
@@ -80,9 +80,6 @@ export function roadmapExplorerReducer(
     case "selectTopic":
       return {
         ...state,
-        expandedGroupIds: state.expandedGroupIds.includes(action.groupId)
-          ? state.expandedGroupIds
-          : [...state.expandedGroupIds, action.groupId],
         selection: { groupId: action.groupId, topicId: action.topicId },
       };
     case "closePanel":

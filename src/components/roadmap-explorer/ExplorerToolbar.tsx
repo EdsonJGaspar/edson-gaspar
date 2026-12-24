@@ -15,7 +15,7 @@ export function ExplorerToolbar({
   onSelectRoadmap,
 }: ExplorerToolbarProps) {
   return (
-    <div className="flex flex-col gap-s-12 border-border bg-background px-s-16 py-s-12 sm:flex-row sm:items-center sm:justify-between sm:px-s-24">
+    <div className="flex flex-col gap-s-12 border-border bg-background px-s-16 py-s-12 sm:flex-row sm:items-center sm:justify-center sm:px-s-24">
       <SegmentedTabs
         options={roadmaps.map((roadmap) => ({
           value: roadmap.id,
@@ -25,6 +25,7 @@ export function ExplorerToolbar({
         value={activeRoadmapId}
         onValueChange={onSelectRoadmap}
         aria-label="Roadmaps disponíveis"
+        className="**:data-segmented-tab:h-s-44 sm:**:data-segmented-tab:h-s-32"
       />
     </div>
   );

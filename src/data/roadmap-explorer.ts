@@ -12,6 +12,7 @@ export const mockRoadmaps: Roadmap[] = [
         order: 1,
         title: "Fundamentos",
         accent: "primary",
+        introduction: "O essencial para começar com confiança.",
         groups: [
           {
             id: "ia-modelos",
@@ -55,6 +56,7 @@ export const mockRoadmaps: Roadmap[] = [
         order: 1,
         title: "Base",
         accent: "primary",
+        introduction: "A base da linguagem e do projeto.",
         groups: [
           {
             id: "java-linguagem",
@@ -139,6 +141,7 @@ export const mockRoadmaps: Roadmap[] = [
         order: 2,
         title: "APIs e persistência",
         accent: "warning",
+        introduction: "Serviços claros e dados bem guardados.",
         groups: [
           {
             id: "java-spring",
@@ -214,6 +217,7 @@ export const mockRoadmaps: Roadmap[] = [
         order: 3,
         title: "Produção",
         accent: "success",
+        introduction: "Testar, observar e entregar com segurança.",
         groups: [
           {
             id: "java-qualidade",

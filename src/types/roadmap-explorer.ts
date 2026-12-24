@@ -29,6 +29,8 @@ export interface Stage {
   order: number;
   title: string;
   accent: StageAccent;
+  /** Pequena introdução mostrada ao abrir o cartão da fase. */
+  introduction: string;
   groups: Group[];
 }
 
